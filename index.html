@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>COP ⇄ EUR Converter</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --text-subtle: #94a3b8;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.1);
+      --toast-bg: #18181b;
+      --toast-text: #ffffff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #09090b;
+        --card: #18181b;
+        --card-muted: #27272a;
+        --border: #27272a;
+        --text: #f4f4f5;
+        --text-muted: #a1a1aa;
+        --text-subtle: #71717a;
+        --accent: #10b981;
+        --accent-hover: #34d399;
+        --accent-soft: rgba(16, 185, 129, 0.16);
+        --danger: #fb7185;
+        --danger-soft: rgba(251, 113, 133, 0.14);
+        --toast-bg: #f4f4f5;
+        --toast-text: #09090b;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #09090b;
+      --card: #18181b;
+      --card-muted: #27272a;
+      --border: #27272a;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-subtle: #71717a;
+      --accent: #10b981;
+      --accent-hover: #34d399;
+      --accent-soft: rgba(16, 185, 129, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --toast-bg: #f4f4f5;
+      --toast-text: #09090b;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input {
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 28rem;
+      margin: 0 auto;
+      padding: 1.125rem 1rem 1.375rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.875rem;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-badge {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.65rem;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.1rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .status-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 0.28rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--card-muted);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-pill.live {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .icon-btn {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.7rem;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Converter Cards Stack */
+    .cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      position: relative;
+      margin: auto 0;
+    }
+
+    .currency-card {
+      background-color: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 1.35rem;
+      padding: 0.95rem 1.1rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+
+    .currency-card:focus-within {
+      border-color: var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.35rem;
+    }
+
+    .currency-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .currency-flag {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+
+    .currency-name {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-subtle);
+    }
+
+    .copy-btn {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-subtle);
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.5rem;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .copy-btn:hover,
+    .copy-btn:active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35rem;
+    }
+
+    .currency-symbol {
+      font-size: 1.65rem;
+      font-weight: 500;
+      color: var(--text-subtle);
+      user-select: none;
+    }
+
+    .amount-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .amount-input::placeholder {
+      color: var(--border);
+    }
+
+    .swap-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -1.15rem 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .swap-btn {
+      pointer-events: auto;
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 0.9rem;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 4px solid var(--bg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .swap-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Quick Preset Chips */
+    .presets-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .presets-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.2rem;
+    }
+
+    .presets-title {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--danger);
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.5rem;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .clear-btn:active {
+      background-color: var(--danger-soft);
+      transform: scale(0.95);
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .preset-btn {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.9rem;
+      padding: 0.72rem 0.35rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preset-btn:active {
+      transform: scale(0.96);
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    /* Footer Rate Box */
+    .rate-footer {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .rate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .rate-editor {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .rate-input-box {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--card-muted);
+      border: 1.5px solid transparent;
+      border-radius: 0.55rem;
+      padding: 0.25rem 0.5rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .rate-input-box:focus-within {
+      border-color: var(--accent);
+    }
+
+    .rate-input {
+      width: 4.6rem;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .rate-unit {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 0.25rem;
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.68rem;
+      border-radius: 0.65rem;
+      background-color: var(--card-muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.95);
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .spin {
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .rate-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.68rem;
+      color: var(--text-subtle);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--toast-bg);
+      color: var(--toast-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Top Bar -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-badge">⇄</span>
+        <div>
+          <h1 class="brand-title">COP ⇄ EUR</h1>
+          <p class="brand-sub">Instant Converter</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="statusBadge" class="status-pill">Ready</span>
+        <button id="themeToggle" type="button" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bidirectional Input Cards -->
+    <section class="cards-stack" aria-label="Currency inputs">
+      <!-- COP Card -->
+      <div class="currency-card">
+        <div class="card-top">
+          <label for="copInput" class="currency-label">
+            <span class="currency-flag" role="img" aria-label="Colombia">🇨🇴</span>
+            <span>COP</span>
+            <span class="currency-name">Colombian Peso</span>
+          </label>
+          <button type="button" id="copyCopBtn" class="copy-btn">Copy</button>
+        </div>
+        <div class="input-row">
+          <span class="currency-symbol">$</span>
+          <input
+            id="copInput"
+            class="amount-input"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9.,]*"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="0"
+            aria-label="Amount in Colombian Pesos"
+          />
+        </div>
+      </div>
+
+      <!-- Center Focus Swap Button -->
+      <div class="swap-wrap">
+        <button id="swapFocusBtn" type="button" class="swap-btn" aria-label="Switch active currency input" title="Switch active input">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- EUR Card -->
+      <div class="currency-card">
+        <div class="card-top">
+          <label for="eurInput" class="currency-label">
+            <span class="currency-flag" role="img" aria-label="European Union">🇪🇺</span>
+            <span>EUR</span>
+            <span class="currency-name">Euro</span>
+          </label>
+          <button type="button" id="copyEurBtn" class="copy-btn">Copy</button>
+        </div>
+        <div class="input-row">
+          <span class="currency-symbol">€</span>
+          <input
+            id="eurInput"
+            class="amount-input"
+            type="text"
+            inputmode="decimal"
+            pattern="[0-9.,]*"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="0.00"
+            aria-label="Amount in Euros"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick COP Presets -->
+    <section class="presets-section" aria-label="Quick Colombian Peso additions">
+      <div class="presets-header">
+        <span class="presets-title">Quick add COP</span>
+        <button id="clearBtn" type="button" class="clear-btn">Clear</button>
+      </div>
+      <div class="presets-grid">
+        <button type="button" data-add="1000" class="preset-btn">+1,000</button>
+        <button type="button" data-add="5000" class="preset-btn">+5,000</button>
+        <button type="button" data-add="10000" class="preset-btn">+10,000</button>
+        <button type="button" data-add="20000" class="preset-btn">+20,000</button>
+        <button type="button" data-add="50000" class="preset-btn">+50,000</button>
+        <button type="button" data-add="100000" class="preset-btn">+100,000</button>
+      </div>
+    </section>
+
+    <!-- Tappable Rate Footer -->
+    <footer class="rate-footer">
+      <div class="rate-top">
+        <div class="rate-editor">
+          <label for="rateInput">1 EUR =</label>
+          <div class="rate-input-box">
+            <input
+              id="rateInput"
+              class="rate-input"
+              type="text"
+              inputmode="decimal"
+              aria-label="Exchange rate COP per 1 EUR"
+            />
+            <span class="rate-unit">COP</span>
+          </div>
+        </div>
+
+        <button id="refreshBtn" type="button" class="refresh-btn" title="Fetch latest rate">
+          <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      <div class="rate-meta">
+        <span id="timestampText">Default rate (tap rate to edit)</span>
+        <span id="inverseRateText">1,000 COP ≈ €0.27</span>
+      </div>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_RATE = 3647; // 1 EUR = 3,647 COP (1 COP ≈ 0.00027418 EUR)
+      const FETCH_TIMEOUT_MS = 3000;
+
+      const STORAGE_KEYS = {
+        RATE: 'cop_eur_rate_v2',
+        TIMESTAMP: 'cop_eur_ts_v2',
+        SOURCE: 'cop_eur_src_v2',
+        THEME: 'cop_eur_theme_v2'
+      };
+
+      const RATE_ENDPOINTS = [
+        {
+          url: 'https://open.er-api.com/v6/latest/EUR',
+          extract: (data) => data && data.rates && Number(data.rates.COP)
+        },
+        {
+          url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
+          extract: (data) => data && data.eur && Number(data.eur.cop)
+        }
+      ];
+
+      // Safe localStorage wrapper so sandboxed iframes never throw SecurityError
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage ? window.localStorage.getItem(key) : null;
+          } catch (_) {
+            return null;
+          }
+        },
+        set(key, value) {
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem(key, String(value));
+            }
+          } catch (_) {
+            // Ignore storage quota or sandbox restrictions
+          }
+        }
+      };
+
+      // DOM elements
+      const copInput = document.getElementById('copInput');
+      const eurInput = document.getElementById('eurInput');
+      const rateInput = document.getElementById('rateInput');
+      const statusBadge = document.getElementById('statusBadge');
+      const timestampText = document.getElementById('timestampText');
+      const inverseRateText = document.getElementById('inverseRateText');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const refreshIcon = document.getElementById('refreshIcon');
+      const swapFocusBtn = document.getElementById('swapFocusBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const copyCopBtn = document.getElementById('copyCopBtn');
+      const copyEurBtn = document.getElementById('copyEurBtn');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const toastEl = document.getElementById('toast');
+
+      // Application state (immediately initialized so typing works at t=0ms)
+      let currentRate = DEFAULT_RATE;
+      let lastEdited = 'COP';
+      let isFetching = false;
+      let toastTimer = null;
+
+      // Number formatters
+      const copFormatter = new Intl.NumberFormat('en-US', {
+        maximumFractionDigits: 0
+      });
+
+      const eurFormatter = new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      /**
+       * Show brief non-intrusive toast message
+       */
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('show');
+        }, 1600);
+      }
+
+      /**
+       * Format integer digit string with thousand commas (up to 15 digits)
+       */
+      function formatIntegerString(rawDigits) {
+        const clean = rawDigits.replace(/\D/g, '').slice(0, 15);
+        if (!clean) return '';
+        const trimmed = clean.replace(/^0+(?=\d)/, '');
+        return trimmed.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+
+      /**
+       * Format active EUR input string with thousand commas and up to 2 decimal places
+       */
+      function formatActiveEurInput(rawValue) {
+        let working = rawValue;
+        // Support comma as decimal separator if no period exists yet
+        if (!working.includes('.') && working.endsWith(',')) {
+          working = working.slice(0, -1) + '.';
+        }
+
+        const stripped = working.replace(/,/g, '').replace(/[^0-9.]/g, '');
+        const dotIndex = stripped.indexOf('.');
+        let intPart = '';
+        let decPart = null;
+
+        if (dotIndex !== -1) {
+          intPart = stripped.slice(0, dotIndex).slice(0, 12);
+          decPart = stripped.slice(dotIndex + 1).replace(/\./g, '').slice(0, 2);
+        } else {
+          intPart = stripped.slice(0, 12);
+        }
+
+        if (intPart === '' && decPart === null) return '';
+        const formattedInt = intPart === '' ? '0' : formatIntegerString(intPart);
+        return decPart !== null ? `${formattedInt}.${decPart}` : formattedInt;
+      }
+
+      /**
+       * Update an input's formatted string while preserving natural cursor position
+       */
+      function setFormattedPreserveCursor(inputEl, newFormatted) {
+        const oldVal = inputEl.value;
+        const oldCursor = inputEl.selectionStart !== null ? inputEl.selectionStart : oldVal.length;
+        const sigBefore = oldVal.slice(0, oldCursor).replace(/[^0-9.]/g, '').length;
+
+        inputEl.value = newFormatted;
+
+        if (document.activeElement === inputEl) {
+          let pos = 0;
+          let count = 0;
+          while (pos < newFormatted.length && count < sigBefore) {
+            if (/[0-9.]/.test(newFormatted[pos])) {
+              count++;
+            }
+            pos++;
+          }
+          inputEl.setSelectionRange(pos, pos);
+        }
+      }
+
+      /**
+       * Parse COP integer strictly from digits
+       */
+      function parseCopDigits(str) {
+        if (!str) return NaN;
+        const digits = str.replace(/\D/g, '').slice(0, 15);
+        return digits ? parseInt(digits, 10) : NaN;
+      }
+
+      /**
+       * Parse EUR float safely
+       */
+      function parseEurNumber(str) {
+        if (!str) return NaN;
+        const cleaned = str.replace(/,/g, '').trim();
+        if (!cleaned || cleaned === '.') return NaN;
+        const num = parseFloat(cleaned);
+        return Number.isFinite(num) ? num : NaN;
+      }
+
+      /**
+       * Update rate display and inverse reference text
+       */
+      function syncRateUI(updateInputBox) {
+        if (!Number.isFinite(currentRate) || currentRate <= 0) {
+          currentRate = DEFAULT_RATE;
+        }
+        if (updateInputBox) {
+          rateInput.value = Number.isInteger(currentRate)
+            ? String(currentRate)
+            : currentRate.toFixed(2);
+        }
+        const eurPerThousand = 1000 / currentRate;
+        inverseRateText.textContent = `1,000 COP ≈ €${eurPerThousand.toFixed(2)}`;
+      }
+
+      /**
+       * Update status pill and footer description
+       */
+      function updateStatusDisplay(mode, timestampMs) {
+        statusBadge.classList.remove('live');
+
+        if (mode === 'live') {
+          statusBadge.textContent = 'Live rate';
+          statusBadge.classList.add('live');
+          const timeStr = timestampMs
+            ? new Date(Number(timestampMs)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            : 'just now';
+          timestampText.textContent = `Updated ${timeStr} · tap rate to edit`;
+        } else if (mode === 'cached') {
+          statusBadge.textContent = 'Saved rate';
+          const dateStr = timestampMs
+            ? new Date(Number(timestampMs)).toLocaleDateString([], { month: 'short', day: 'numeric' })
+            : 'cached';
+          timestampText.textContent = `Saved (${dateStr}) · tap rate to edit`;
+        } else if (mode === 'manual') {
+          statusBadge.textContent = 'Custom rate';
+          timestampText.textContent = 'Manual rate active';
+        } else {
+          statusBadge.textContent = 'Offline/Default';
+          timestampText.textContent = `Rate: 1 EUR = ${copFormatter.format(Math.round(currentRate))} COP (tap to edit)`;
+        }
+      }
+
+      /**
+       * Perform instant bidirectional conversion
+       */
+      function recalculate() {
+        const rate = Number.isFinite(currentRate) && currentRate > 0 ? currentRate : DEFAULT_RATE;
+
+        if (lastEdited === 'COP') {
+          const copVal = parseCopDigits(copInput.value);
+          if (isNaN(copVal) || copInput.value.trim() === '') {
+            eurInput.value = '';
+            return;
+          }
+          eurInput.value = eurFormatter.format(copVal / rate);
+        } else {
+          const eurVal = parseEurNumber(eurInput.value);
+          if (isNaN(eurVal) || eurInput.value.trim() === '') {
+            copInput.value = '';
+            return;
+          }
+          copInput.value = copFormatter.format(Math.round(eurVal * rate));
+        }
+      }
+
+      /**
+       * Fetch with strict AbortController timeout (never hangs in sandboxed environments)
+       */
+      async function fetchWithTimeout(url, timeoutMs) {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timerId = controller
+          ? setTimeout(() => controller.abort(), timeoutMs)
+          : null;
+
+        try {
+          const response = await fetch(url, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return await response.json();
+        } finally {
+          if (timerId !== null) {
+            clearTimeout(timerId);
+          }
+        }
+      }
+
+      /**
+       * Attempt live rate refresh across fallback CORS endpoints; fall back silently on error/timeout
+       */
+      async function refreshLiveRate(isManualTrigger) {
+        if (isFetching) return;
+        isFetching = true;
+        refreshBtn.disabled = true;
+        refreshIcon.classList.add('spin');
+
+        let fetchedRate = null;
+
+        for (let i = 0; i < RATE_ENDPOINTS.length; i++) {
+          const endpoint = RATE_ENDPOINTS[i];
+          try {
+            const data = await fetchWithTimeout(endpoint.url, FETCH_TIMEOUT_MS);
+            const candidate = endpoint.extract(data);
+            if (Number.isFinite(candidate) && candidate > 100 && candidate < 100000) {
+              fetchedRate = Math.round(candidate * 100) / 100;
+              break;
+            }
+          } catch (_) {
+            // Silently try next endpoint or fall back cleanly
+          }
+        }
+
+        isFetching = false;
+        refreshBtn.disabled = false;
+        refreshIcon.classList.remove('spin');
+
+        if (fetchedRate !== null) {
+          const now = Date.now();
+          currentRate = fetchedRate;
+          safeStorage.set(STORAGE_KEYS.RATE, currentRate);
+          safeStorage.set(STORAGE_KEYS.TIMESTAMP, now);
+          safeStorage.set(STORAGE_KEYS.SOURCE, 'live');
+
+          syncRateUI(true);
+          updateStatusDisplay('live', now);
+          recalculate();
+
+          if (isManualTrigger) {
+            showToast(`Live rate: 1 EUR = ${copFormatter.format(Math.round(currentRate))} COP`);
+          }
+        } else {
+          // Restore saved/default status cleanly without ever blocking user input
+          const savedSource = safeStorage.get(STORAGE_KEYS.SOURCE);
+          const savedTs = safeStorage.get(STORAGE_KEYS.TIMESTAMP);
+          if (savedSource === 'manual') {
+            updateStatusDisplay('manual');
+          } else if (savedTs) {
+            updateStatusDisplay('cached', savedTs);
+          } else {
+            updateStatusDisplay('default');
+          }
+
+          if (isManualTrigger) {
+            showToast('Offline/sandboxed — using saved rate');
+          }
+        }
+      }
+
+      /**
+       * Initialize saved/default rate immediately before any network activity
+       */
+      function initState() {
+        const savedRate = parseFloat(safeStorage.get(STORAGE_KEYS.RATE));
+        const savedTs = safeStorage.get(STORAGE_KEYS.TIMESTAMP);
+        const savedSource = safeStorage.get(STORAGE_KEYS.SOURCE);
+
+        if (Number.isFinite(savedRate) && savedRate > 0) {
+          currentRate = savedRate;
+          syncRateUI(true);
+          if (savedSource === 'manual') {
+            updateStatusDisplay('manual');
+          } else if (savedTs) {
+            updateStatusDisplay('cached', savedTs);
+          } else {
+            updateStatusDisplay('default');
+          }
+        } else {
+          currentRate = DEFAULT_RATE;
+          syncRateUI(true);
+          updateStatusDisplay('default');
+        }
+      }
+
+      /**
+       * Initialize and toggle color theme
+       */
+      function initTheme() {
+        const savedTheme = safeStorage.get(STORAGE_KEYS.THEME);
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        updateThemeIcon();
+      }
+
+      function isDarkActive() {
+        const explicit = document.documentElement.getAttribute('data-theme');
+        if (explicit === 'dark') return true;
+        if (explicit === 'light') return false;
+        return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      }
+
+      function updateThemeIcon() {
+        if (isDarkActive()) {
+          themeIcon.innerHTML = '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>';
+        } else {
+          themeIcon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+        }
+      }
+
+      themeToggle.addEventListener('click', () => {
+        const nextTheme = isDarkActive() ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', nextTheme);
+        safeStorage.set(STORAGE_KEYS.THEME, nextTheme);
+        updateThemeIcon();
+      });
+
+      // Clipboard helper compatible with sandboxed iframes
+      function copyText(text, label) {
+        if (!text) {
+          showToast('Nothing to copy');
+          return;
+        }
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Copied ${label}`);
+        } catch (_) {
+          showToast('Copy unavailable');
+        }
+        document.body.removeChild(temp);
+      }
+
+      // --- Input & Control Listeners ---
+
+      copInput.addEventListener('input', (e) => {
+        lastEdited = 'COP';
+        const formatted = formatIntegerString(e.target.value);
+        setFormattedPreserveCursor(e.target, formatted);
+        recalculate();
+      });
+
+      eurInput.addEventListener('input', (e) => {
+        lastEdited = 'EUR';
+        const formatted = formatActiveEurInput(e.target.value);
+        setFormattedPreserveCursor(e.target, formatted);
+        recalculate();
+      });
+
+      rateInput.addEventListener('input', (e) => {
+        const cleaned = e.target.value.replace(/,/g, '.').replace(/[^0-9.]/g, '');
+        const parsed = parseFloat(cleaned);
+        if (Number.isFinite(parsed) && parsed > 0) {
+          currentRate = parsed;
+          safeStorage.set(STORAGE_KEYS.RATE, currentRate);
+          safeStorage.set(STORAGE_KEYS.SOURCE, 'manual');
+          syncRateUI(false);
+          updateStatusDisplay('manual');
+          recalculate();
+        }
+      });
+
+      rateInput.addEventListener('blur', () => {
+        syncRateUI(true);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const addAmount = Number(btn.getAttribute('data-add')) || 0;
+          const existingCop = parseCopDigits(copInput.value) || 0;
+          const nextCop = existingCop + addAmount;
+
+          lastEdited = 'COP';
+          copInput.value = copFormatter.format(nextCop);
+          recalculate();
+        });
+      });
+
+      clearBtn.addEventListener('click', () => {
+        copInput.value = '';
+        eurInput.value = '';
+        lastEdited = 'COP';
+        copInput.focus();
+      });
+
+      swapFocusBtn.addEventListener('click', () => {
+        if (document.activeElement === copInput) {
+          lastEdited = 'EUR';
+          eurInput.focus();
+        } else {
+          lastEdited = 'COP';
+          copInput.focus();
+        }
+      });
+
+      copyCopBtn.addEventListener('click', () => {
+        copyText(copInput.value ? `${copInput.value} COP` : '', 'COP amount');
+      });
+
+      copyEurBtn.addEventListener('click', () => {
+        copyText(eurInput.value ? `€${eurInput.value}` : '', 'EUR amount');
+      });
+
+      refreshBtn.addEventListener('click', () => {
+        refreshLiveRate(true);
+      });
+
+      // Boot immediately
+      initTheme();
+      initState();
+      refreshLiveRate(false);
+    })();
+  </script>
+</body>
+</html>
